@@ -16,6 +16,7 @@ use App\Http\Controllers\Public\CreateIncidentController;
 use App\Http\Controllers\Public\CreateMedicationController;
 use App\Http\Controllers\Forms\FeedbackComplaintController;
 use App\Http\Controllers\Public\CustomerSatisfyController;
+use App\Http\Controllers\Public\StaffSatisfyController;
 use App\Http\Controllers\Public\CustomerFeedbackController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\LogViewerController;
@@ -30,15 +31,30 @@ use App\Http\Controllers\SignatureBannerController;
 | If already logged in, redirect to dashboard.
 */
 // public route
-Route::get('/customersatisfy/Perth', [CustomerSatisfyController::class, 'index']);
-Route::post('/customersatisfy/Perth', [CustomerSatisfyController::class, 'store'])->name('customer-satisfy-perth.store');
-Route::get('/customersatisfy/Victoria', [CustomerSatisfyController::class, 'getVictoria']);
-Route::post('/customersatisfy/Victoria', [CustomerSatisfyController::class, 'storeVictoria'])->name('customer-satisfy-victoria.store');
+/*
+| Public forms, one page per city. URLs mirror the dashboard pages:
+|   /surveys/customer/{city}  -> results in /surveys/customer
+|   /surveys/staff/{city}     -> results in /surveys/staff
+|   /feedback/{city}          -> results in /forms/complaint
+*/
+Route::whereIn('city', ['Perth', 'Victoria'])->group(function () {
+    Route::get('/surveys/customer/{city}', [CustomerSatisfyController::class, 'index'])->name('surveys.customer.public.create');
+    Route::post('/surveys/customer/{city}', [CustomerSatisfyController::class, 'store'])->name('surveys.customer.public.store');
 
-Route::post('/customersatisfy/Perth/feedback', [CustomerFeedbackController::class, 'store'])->name('feedback.perth.store');
+    Route::get('/surveys/staff/{city}', [StaffSatisfyController::class, 'index'])->name('surveys.staff.public.create');
+    Route::post('/surveys/staff/{city}', [StaffSatisfyController::class, 'store'])->name('surveys.staff.public.store');
 
-Route::get('/customersatisfy/feedback', [CustomerFeedbackController::class, 'index'])->name('feedback.form');
-Route::post('/customersatisfy/feedback', [CustomerFeedbackController::class, 'store'])->name('feedback.store');
+    Route::get('/feedback/{city}', [CustomerFeedbackController::class, 'index'])->name('feedback.public.create');
+    Route::post('/feedback/{city}', [CustomerFeedbackController::class, 'store'])->name('feedback.public.store');
+
+    // Old links that may already be shared
+    Route::get('/customersatisfy/{city}', fn (string $city) => redirect()->route('surveys.customer.public.create', $city));
+    Route::get('/staffsatisfy/{city}', fn (string $city) => redirect()->route('surveys.staff.public.create', $city));
+});
+
+// Older feedback link without a city (saved as "General")
+Route::get('/customersatisfy/feedback', [CustomerFeedbackController::class, 'index'])->name('feedback.general.create');
+Route::post('/customersatisfy/feedback', [CustomerFeedbackController::class, 'store'])->name('feedback.general.store');
 
 Route::get('/incident/create-incident', [CreateIncidentController::class,'index'])->name('incident.public.create');
 Route::post('/incident/create-incident', [CreateIncidentController::class,'store'])->name('incident.public.store');

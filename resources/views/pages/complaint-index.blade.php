@@ -15,13 +15,15 @@
         </div>
 
         <div class="flex gap-2">
-            <a href="{{ route('forms.complaint.export', request()->only(['search', 'status', 'type', 'date'])) }}"
+            <a href="{{ route('forms.complaint.export', request()->only(['search', 'city', 'status', 'type', 'date'])) }}"
                class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
                 <i data-lucide="download" class="h-4 w-4"></i>
                 Export
             </a>
         </div>
     </div>
+
+    @include('partials.public-form-links', ['routeName' => 'feedback.public.create'])
 
     {{-- Card --}}
     <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-950">
@@ -38,6 +40,15 @@
                            placeholder="Search ref no, name, email..."
                            class="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400 dark:text-slate-200">
                 </div>
+
+                {{-- City dropdown --}}
+                <select name="city"
+                        class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+                    <option value="">All Cities</option>
+                    @foreach (['Perth', 'Victoria', 'General'] as $c)
+                        <option value="{{ $c }}" @selected(request('city') === $c)>{{ $c }}</option>
+                    @endforeach
+                </select>
 
                 {{-- Type dropdown --}}
                 <select name="type"
@@ -71,7 +82,7 @@
                 </button>
 
                 {{-- Clear (only when active) --}}
-                @if (request()->hasAny(['search', 'status', 'type', 'date']))
+                @if (request()->hasAny(['search', 'city', 'status', 'type', 'date']))
                     <a href="{{ route('forms.complaint.index') }}"
                        class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">
                         <i data-lucide="x" class="h-4 w-4"></i>
@@ -90,6 +101,7 @@
                         <th class="table-th">Ref No.</th>
                         <th class="table-th">Submitted</th>
                         <th class="table-th">Name</th>
+                        <th class="table-th">City</th>
                         <th class="table-th">Type</th>
                         <th class="table-th">Respondent</th>
                         <th class="table-th">Status</th>
@@ -115,6 +127,7 @@
                         <td class="table-td font-semibold">{{ $row->ref_number ?: '—' }}</td>
                         <td class="table-td">{{ $row->created_at->format('d M Y') }}</td>
                         <td class="table-td font-semibold">{{ $row->name ?: '—' }}</td>
+                        <td class="table-td">{{ $row->city_name ?: '—' }}</td>
                         <td class="table-td">{{ $typeLabels[$row->feedback_type] ?? '—' }}</td>
                         <td class="table-td">{{ $respondentLabels[$row->respondent_type] ?? '—' }}</td>
                         <td class="table-td">
@@ -141,10 +154,10 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" class="table-td py-16 text-center text-slate-400 dark:text-slate-500">
+                        <td colspan="9" class="table-td py-16 text-center text-slate-400 dark:text-slate-500">
                             <i data-lucide="file-x" class="mx-auto mb-2 h-8 w-8 opacity-40"></i>
                             <p>No feedback or complaints found.</p>
-                            @if (request()->hasAny(['search', 'status', 'type', 'date']))
+                            @if (request()->hasAny(['search', 'city', 'status', 'type', 'date']))
                                 <a href="{{ route('forms.complaint.index') }}"
                                    class="mt-1 inline-block text-brand-600 hover:underline">Clear filters</a>
                             @endif

@@ -17,6 +17,7 @@ $eventLabels = [
     'abc.submitted'             => ['label' => 'ABC Chart',          'class' => 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300'],
     'public.incident.submitted' => ['label' => 'Public Incident',    'class' => 'bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300'],
     'customer.survey.submitted' => ['label' => 'Customer Survey',    'class' => 'bg-cyan-100 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300'],
+    'staff.survey.submitted'    => ['label' => 'Staff Survey',       'class' => 'bg-teal-100 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300'],
 ];
 @endphp
 

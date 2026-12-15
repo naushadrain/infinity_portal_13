@@ -6,70 +6,57 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\CustomerSatisfaction;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
+/**
+ * Public customer survey: /surveys/customer/Perth and /surveys/customer/Victoria.
+ * Answers are stored as the numeric keys from config/settings.php (1 = best),
+ * the same keys the dashboard page /surveys/customer uses for its labels.
+ */
 class CustomerSatisfyController extends Controller
 {
-    public function index()
+    /** Question field => [question text, config/settings.php key]. */
+    public const QUESTIONS = [
+        'overall_satisfy'   => ['How satisfied were you overall with the service provided by Infinite Ability?', 'overall_satisfaction_willingness'],
+        'employee_behave'   => ['Overall, how satisfied are you with how professionally our employees behave?', 'employees_behave'],
+        'resolving_ability' => ['How well does Infinite Ability resolve your concerns?', 'resolving_concerns'],
+        'staff_will'        => ['How do you rate the staff for their willingness to help you?', 'overall_satisfaction_willingness'],
+        'employees_explain' => ['How well do our employees explain information to you?', 'explain_info'],
+        'rate_quality'      => ['How would you rate the quality of our services?', 'rate_quality_service'],
+        'like_recommend'    => ['Would you recommend Infinite Ability to a friend or colleague?', 'recommend_friend_colleague'],
+        'meet_needs'        => ['Overall, how well does Infinite Ability meet your needs?', 'meets_your_needs'],
+    ];
+
+    public function index(string $city)
     {
-        return view('public-form.customersatisfy');
-    }
-    public function getVictoria()
-    {
-        return view('public-form.customersatisfy-victoria');
-    }
-    // stroe the cities name perth
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'city_name'           => 'required|string|max:255',
-            'overall_satisfy'     => 'required|integer|min:1|max:5',
-            'employee_behave'     => 'required|integer|min:1|max:5',
-            'resolving_ability'   => 'required|integer|min:1|max:5',
-            'staff_will'          => 'required|integer|min:1|max:5',
-            'employees_explain'   => 'required|integer|min:1|max:5',
-            'rate_quality'        => 'required|integer|min:1|max:5',
-            'like_recommend'      => 'required|integer|min:1|max:5',
-            'meet_needs'          => 'required|integer|min:1|max:5',
-            'suggestions'         => 'nullable|string|max:1000',
+        return view('public-form.customersatisfy', [
+            'city'      => $city,
+            'questions' => self::QUESTIONS,
         ]);
-        CustomerSatisfaction::create($validated);
+    }
+
+    public function store(Request $request, string $city)
+    {
+        $rules = ['suggestions' => ['nullable', 'string', 'max:1000']];
+        foreach (self::QUESTIONS as $field => [, $configKey]) {
+            $rules[$field] = ['required', 'integer', Rule::in(array_keys(config("settings.$configKey", [])))];
+        }
+
+        $validated = $request->validate($rules, [
+            'required' => 'Please answer this question.',
+        ]);
+
+        CustomerSatisfaction::create($validated + ['city_name' => $city]);
 
         ActivityLog::record(
             'customer.survey.submitted',
-            'Customer satisfaction survey submitted (City: ' . $validated['city_name'] . ')',
+            'Customer satisfaction survey submitted (City: ' . $city . ')',
             $request->ip(),
             null,
             'Guest'
         );
 
-        return redirect()->back()->with('success', 'Thank you for your feedback!');
-    }
-
-    public function storeVictoria(Request $request)
-    {
-        $validated = $request->validate([
-            'city_name'           => 'required|string|max:255',
-            'overall_satisfy'     => 'required|integer|min:1|max:5',
-            'employee_behave'     => 'required|integer|min:1|max:5',
-            'resolving_ability'   => 'required|integer|min:1|max:5',
-            'staff_will'          => 'required|integer|min:1|max:5',
-            'employees_explain'   => 'required|integer|min:1|max:5',
-            'rate_quality'        => 'required|integer|min:1|max:5',
-            'like_recommend'      => 'required|integer|min:1|max:5',
-            'meet_needs'          => 'required|integer|min:1|max:5',
-            'suggestions'         => 'nullable|string|max:1000',
-        ]);
-
-        CustomerSatisfaction::create($validated);
-
-        ActivityLog::record(
-            'customer.survey.submitted',
-            'Customer satisfaction survey submitted (City: ' . $validated['city_name'] . ')',
-            $request->ip(),
-            null,
-            'Guest'
-        );
-
-        return redirect()->back()->with('success', 'Thank you for your feedback!');
+        return redirect()->route('surveys.customer.public.create', $city)
+            ->with('success', 'Thank you for your feedback!');
     }
 }

@@ -28,7 +28,7 @@
         <div class="rounded-2xl shadow-lg overflow-hidden border border-slate-200">
 
             <div class="bg-sky-600 text-white text-center px-6 py-8">
-                <h2 class="text-2xl font-bold mb-1">Feedback, Compliments &amp; Complaints</h2>
+                <h2 class="text-2xl font-bold mb-1">Feedback, Compliments &amp; Complaints{{ $city !== 'General' ? ' – ' . $city : '' }}</h2>
                 <p class="text-sky-50/90 text-sm">
                     Infinite Ability is committed to providing high quality services and values your feedback.
                 </p>
@@ -58,9 +58,8 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('feedback.store') }}" id="feedbackForm">
+                <form method="POST" action="{{ url()->current() }}" id="feedbackForm">
                     @csrf
-                    <input type="hidden" name="city_name" value="General">
 
                     <div class="flex gap-3 bg-sky-50 border-l-4 border-sky-600 rounded-lg p-4 mb-8">
                         <i data-lucide="shield-check" class="w-5 h-5 text-sky-600 shrink-0 mt-0.5"></i>
@@ -279,6 +278,10 @@
                 within <strong>2 working days</strong> and responded to within
                 <strong>28 days</strong> wherever possible.
             </p>
+        </div>
+
+        <div class="mt-6">
+            @include('public-form.partials._complaint-agencies')
         </div>
 
     </main>

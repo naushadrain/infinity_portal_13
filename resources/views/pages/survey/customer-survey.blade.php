@@ -20,6 +20,8 @@
         </a>
     </div>
 
+    @include('partials.public-form-links', ['routeName' => 'surveys.customer.public.create'])
+
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
             <h2 class="text-xl font-bold">Surveys</h2>

@@ -32,6 +32,10 @@ class FeedbackComplaintController extends Controller
             $query->where('feedback_type', $type);
         }
 
+        if ($city = $request->input('city')) {
+            $query->where('city_name', $city);
+        }
+
         if ($date = $request->input('date')) {
             $query->whereDate('created_at', $date);
         }
@@ -67,6 +71,10 @@ class FeedbackComplaintController extends Controller
             $query->where('feedback_type', $type);
         }
 
+        if ($city = $request->input('city')) {
+            $query->where('city_name', $city);
+        }
+
         if ($date = $request->input('date')) {
             $query->whereDate('created_at', $date);
         }
@@ -80,7 +88,7 @@ class FeedbackComplaintController extends Controller
 
         $callback = function () use ($complaints) {
             $file = fopen('php://output', 'w');
-            fputcsv($file, ['Sr. No.', 'Ref No.', 'Submitted', 'Name', 'Email', 'Type', 'Respondent', 'Status']);
+            fputcsv($file, ['Sr. No.', 'Ref No.', 'Submitted', 'Name', 'Email', 'City', 'Type', 'Respondent', 'Status']);
 
             foreach ($complaints as $i => $row) {
                 fputcsv($file, [
@@ -89,6 +97,7 @@ class FeedbackComplaintController extends Controller
                     $row->created_at->format('d M Y'),
                     $row->name ?? '',
                     $row->email ?? '',
+                    $row->city_name ?? '',
                     $row->feedback_type ?? '',
                     $row->respondent_type ?? '',
                     $row->status ?? '',

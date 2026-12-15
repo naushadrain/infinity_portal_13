@@ -9,15 +9,14 @@ use Illuminate\Http\Request;
 
 class CustomerFeedbackController extends Controller
 {
-    public function index()
+    public function index(string $city = 'General')
     {
-        return view('public-form.customersatisfy-feedback');
+        return view('public-form.customersatisfy-feedback', compact('city'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, string $city = 'General')
     {
         $validated = $request->validate([
-            'city_name'             => 'nullable|string|max:255',
             'name'                  => 'nullable|string|max:255',
             'email'                 => 'nullable|email|max:255',
             'address'               => 'nullable|string|max:255',
@@ -32,11 +31,11 @@ class CustomerFeedbackController extends Controller
             'suggestions'           => 'nullable|string|max:2000',
         ]);
 
-        $feedback = CustomerFeedback::create($validated);
+        $feedback = CustomerFeedback::create($validated + ['city_name' => $city]);
 
         ActivityLog::record(
             'customer.feedback.submitted',
-            'Feedback/compliment/complaint form submitted (City: ' . ($validated['city_name'] ?? 'N/A') . ')',
+            'Feedback/compliment/complaint form submitted (City: ' . $city . ')',
             $request->ip(),
             null,
             'Guest'
